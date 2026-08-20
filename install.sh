@@ -57,10 +57,25 @@ echo "Running installer..."
 # Run the application with required dependencies
 "$UV_EXE" run --no-project --with "dulwich~=1.2" --python 3.12 python manage.py "$@"
 
-# Catch error from install script
-MANAGE_EXIT=$?
-if [ "$MANAGE_EXIT" -ne 0 ]; then
-    echo "Setup did not finish cleanly (exit code $MANAGE_EXIT)."
+if [ "$MANAGE_EXIT" -eq 0 ]; then
+    echo "Installing SAM3 dependencies..."
+    "$UV_EXE" pip install --python "$SCRIPT_DIR/.venv/bin/python3" \
+        iopath \
+        timm \
+        ftfy \
+        regex \
+        huggingface_hub \
+        numpy \
+        tqdm \
+        typing_extensions \
+        pycocotools
+
+    SAM3_EXIT=$?
+
+    if [ "$SAM3_EXIT" -ne 0 ]; then
+        echo "Failed to install SAM3 dependencies (exit code $SAM3_EXIT)."
+        exit "$SAM3_EXIT"
+    fi
 fi
 
 # Pause
